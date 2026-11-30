@@ -1,38 +1,12 @@
-import { useRef, useState, useEffect } from 'react';
-import { ArrowUpRight, ArrowRight, ImagePlus, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { CORE_PILLARS, PROFILE } from '../data/portfolioData';
 
+const PORTRAIT_SRC =
+  '/assets/aistudio/00000PORTRAIT_00000_BURST20201120170021944_a4384101.jpg';
+
 export function HeroSection() {
-  const [portraitUrl, setPortraitUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    return () => {
-      if (portraitUrl) {
-        URL.revokeObjectURL(portraitUrl);
-      }
-    };
-  }, [portraitUrl]);
-
-  const handlePortraitChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (portraitUrl) {
-      URL.revokeObjectURL(portraitUrl);
-    }
-    const nextUrl = URL.createObjectURL(file);
-    setPortraitUrl(nextUrl);
-  };
-
-  const handleResetPortrait = () => {
-    if (portraitUrl) {
-      URL.revokeObjectURL(portraitUrl);
-    }
-    setPortraitUrl(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
+  const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <section id="home" className="border-b border-[#101D36]/10 bg-[#F8F9FB]">
@@ -89,15 +63,16 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Matching-height Editorial Portrait & Dossier Frame */}
+          {/* Right Column: Matching-height Editorial Portrait Frame */}
           <div className="lg:col-span-5 flex flex-col">
-            <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#101D36]/15 bg-[#101D36] text-[#F8F9FB] min-h-[400px] lg:min-h-full">
-              {portraitUrl ? (
+            <div className="relative flex flex-1 flex-col justify-end overflow-hidden rounded-xl border border-[#101D36]/15 bg-[#101D36] text-[#F8F9FB] min-h-[440px] sm:min-h-[500px] lg:min-h-full">
+              {!imageFailed ? (
                 <>
                   <img
-                    src={portraitUrl}
+                    src={PORTRAIT_SRC}
                     alt={`Portrait of ${PROFILE.fullName}`}
-                    className="absolute inset-0 h-full w-full object-cover"
+                    onError={() => setImageFailed(true)}
+                    className="absolute inset-0 h-full w-full object-cover object-[70%_18%]"
                     referrerPolicy="no-referrer"
                   />
                   <div
@@ -107,7 +82,6 @@ export function HeroSection() {
                 </>
               ) : (
                 <div className="relative flex flex-1 flex-col justify-between p-8 sm:p-10">
-                  {/* Top dossier bar */}
                   <div className="flex items-center justify-between border-b border-white/15 pb-4 text-xs text-slate-300">
                     <span className="font-medium tracking-wider text-[#E2B74B]">
                       Profile 01
@@ -117,7 +91,6 @@ export function HeroSection() {
                     </span>
                   </div>
 
-                  {/* Center architectural monogram */}
                   <div className="my-8 flex flex-col items-center justify-center py-6 text-center">
                     <div className="flex h-28 w-28 items-center justify-center rounded-full border border-[#E2B74B]/50 bg-[#182A4C]/60">
                       <span className="font-serif text-3xl font-semibold tracking-wider text-[#E2B74B]">
@@ -132,7 +105,6 @@ export function HeroSection() {
                     </p>
                   </div>
 
-                  {/* Structured Credential Summary */}
                   <div className="space-y-2.5 border-t border-white/15 pt-5 text-xs text-slate-300">
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-slate-400">Affiliation</span>
@@ -150,50 +122,19 @@ export function HeroSection() {
                 </div>
               )}
 
-              {/* Bottom caption + interactive portrait preview control */}
-              <div
-                className={`relative z-10 flex items-center justify-between gap-4 px-6 py-4 border-t ${
-                  portraitUrl
-                    ? 'border-white/20 bg-[#0A1324]/75 backdrop-blur-sm'
-                    : 'border-white/10 bg-[#0A1324]/60'
-                }`}
-              >
+              {/* Bottom editorial caption */}
+              <div className="relative z-10 flex items-center justify-between gap-4 border-t border-white/15 bg-[#0A1324]/75 px-6 py-4 backdrop-blur-sm">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">
+                  <p className="truncate font-serif text-base font-semibold text-white">
                     {PROFILE.fullName}
                   </p>
-                  <p className="truncate text-xs text-[#E2B74B]">
-                    {PROFILE.role}
+                  <p className="truncate text-xs font-medium text-[#E2B74B]">
+                    {PROFILE.role} · {PROFILE.unit}
                   </p>
                 </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePortraitChange}
-                    className="sr-only"
-                    id="portrait-upload"
-                  />
-                  <label
-                    htmlFor="portrait-upload"
-                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{portraitUrl ? 'Change photo' : 'Preview photo'}</span>
-                  </label>
-                  {portraitUrl && (
-                    <button
-                      type="button"
-                      onClick={handleResetPortrait}
-                      aria-label="Reset portrait preview"
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
+                <span className="text-xs font-medium tracking-wider text-slate-300 tabular-nums shrink-0">
+                  01
+                </span>
               </div>
             </div>
           </div>
